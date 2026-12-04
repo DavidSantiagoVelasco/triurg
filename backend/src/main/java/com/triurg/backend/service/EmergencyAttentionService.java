@@ -6,6 +6,7 @@ import com.triurg.backend.entity.Patient;
 import com.triurg.backend.entity.VitalSigns;
 import com.triurg.backend.enums.AttentionStatus;
 import com.triurg.backend.enums.TriageLevel;
+import com.triurg.backend.exception.InvalidAttentionStatusTransitionException;
 import com.triurg.backend.repository.EmergencyAttentionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -84,5 +85,28 @@ public class EmergencyAttentionService {
     @Transactional(readOnly = true)
     public List<EmergencyAttentionResponse> getWaitingQueue() {
         return attentionRepository.findWaitingQueue(AttentionStatus.WAITING).stream().map(this::mapToResponse).toList();
+    }
+
+    @Transactional
+    public EmergencyAttentionResponse updateAttentionStatus(Long id, AttentionStatus newStatus) {
+        EmergencyAttention attention = attentionRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Emergency attention not found with ID: " + id));
+
+        AttentionStatus currentStatus = attention.getStatus();
+
+        boolean validTransition = switch (currentStatus) {
+            case WAITING -> newStatus == AttentionStatus.IN_CARE || newStatus == AttentionStatus.LEFT_WITHOUT_CARE;
+
+            case IN_CARE -> newStatus == AttentionStatus.DISCHARGED;
+
+            case DISCHARGED, LEFT_WITHOUT_CARE -> false;
+        };
+
+        if (!validTransition) {
+            throw new InvalidAttentionStatusTransitionException("Cannot change attention status from " + currentStatus + " to " + newStatus);
+        }
+
+        attention.setStatus(newStatus);
+
+        return mapToResponse(attention);
     }
 }

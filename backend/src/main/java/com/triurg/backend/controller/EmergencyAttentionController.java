@@ -1,6 +1,7 @@
 package com.triurg.backend.controller;
 
 import com.triurg.backend.dto.request.CreateEmergencyAttentionRequest;
+import com.triurg.backend.dto.request.UpdateAttentionStatusRequest;
 import com.triurg.backend.dto.response.EmergencyAttentionResponse;
 import com.triurg.backend.service.EmergencyAttentionService;
 import jakarta.validation.Valid;
@@ -35,5 +36,12 @@ public class EmergencyAttentionController {
     @GetMapping("/waiting")
     public ResponseEntity<List<EmergencyAttentionResponse>> getWaitingQueue() {
         return ResponseEntity.ok(attentionService.getWaitingQueue());
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<EmergencyAttentionResponse> updateAttentionStatus(@PathVariable Long id, @Valid @RequestBody UpdateAttentionStatusRequest request) {
+        EmergencyAttentionResponse response = attentionService.updateAttentionStatus(id, request.getStatus());
+
+        return ResponseEntity.ok(response);
     }
 }

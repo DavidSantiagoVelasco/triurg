@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -78,5 +79,10 @@ public class EmergencyAttentionService {
         response.setOxygenSaturation(vitalSigns.getOxygenSaturation());
 
         return response;
+    }
+
+    @Transactional(readOnly = true)
+    public List<EmergencyAttentionResponse> getWaitingQueue() {
+        return attentionRepository.findWaitingQueue(AttentionStatus.WAITING).stream().map(this::mapToResponse).toList();
     }
 }

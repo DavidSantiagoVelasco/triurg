@@ -8,6 +8,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/attentions")
 public class EmergencyAttentionController {
@@ -28,5 +30,10 @@ public class EmergencyAttentionController {
     @GetMapping("/{id}")
     public ResponseEntity<EmergencyAttentionResponse> getAttentionById(@PathVariable Long id) {
         return attentionService.getAttentionById(id).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/waiting")
+    public ResponseEntity<List<EmergencyAttentionResponse>> getWaitingQueue() {
+        return ResponseEntity.ok(attentionService.getWaitingQueue());
     }
 }
